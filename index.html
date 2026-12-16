@@ -601,7 +601,22 @@
       overflow-wrap: break-word;
     }
 
-    /* ==================== JUEGO CLASH CON ELIXIR Y ROBOT ==================== */
+    /* ==================== JUEGO CLASH CON INSTRUCCIONES Y DESPLIEGUE AUTOMÁTICO ==================== */
+    .instrucciones-clash {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(30, 58, 138, 0.42);
+      border: 1px solid rgba(255, 213, 79, 0.45);
+      color: #e0f2fe;
+      font-size: clamp(0.84rem, 3.2vw, 0.94rem);
+      line-height: 1.55;
+    }
+
+    .instrucciones-clash strong {
+      color: var(--oro-cr);
+    }
+
     .clash-hud-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -777,20 +792,32 @@
     }
 
     .unidad-opcion {
-      min-height: 42px;
-      padding: 9px 11px;
+      min-height: 44px;
+      padding: 9px 12px;
       border-radius: 11px;
-      border: 2px solid #64748b;
+      border: 2px solid var(--oro-cr);
       background: #1e293b;
       color: #fff;
       font-weight: 700;
       font-size: clamp(0.78rem, 3.1vw, 0.86rem);
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .unidad-opcion:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .unidad-opcion.sin-elixir,
+    .unidad-opcion:disabled {
+      opacity: 0.45;
+      border-color: #64748b;
+      cursor: not-allowed;
     }
 
     .unidad-opcion.activa-unidad {
-      border-color: var(--oro-cr);
       background: #312e81;
+      box-shadow: 0 0 12px rgba(255, 213, 79, 0.35);
     }
 
     .resultado-clash-box {
@@ -806,7 +833,7 @@
     /* ==================== JUEGO FÚTBOL CON ARCO REAL ==================== */
     .cancha {
       position: relative;
-      height: clamp(210px, 42vw, 250px);
+      height: 230px;
       border-radius: 16px;
       border: 3px solid #bbf7d0;
       background: repeating-linear-gradient(90deg, #2e7d32 0 48px, #388e3c 48px 96px);
@@ -835,20 +862,19 @@
     .balon {
       position: absolute;
       left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: clamp(1.8rem, 6vw, 2.2rem);
+      top: 96px;
+      font-size: 2.1rem;
+      line-height: 1;
       z-index: 4;
       pointer-events: none;
     }
 
     .arco {
       position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: clamp(58px, 16vw, 78px);
-      height: clamp(118px, 28vw, 148px);
+      right: 10px;
+      top: 40px;
+      width: 78px;
+      height: 150px;
       border: 4px solid #fff;
       border-left: none;
       border-radius: 0 12px 12px 0;
@@ -857,12 +883,11 @@
 
     .arquero {
       position: absolute;
-      left: -18px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: clamp(1.85rem, 6vw, 2.3rem);
+      left: -20px;
+      top: 56px;
+      font-size: 2.2rem;
       line-height: 1;
-      transition: top 0.2s ease;
+      transition: top 0.16s ease;
     }
 
     .pantalla-resultado-gol {
@@ -1102,7 +1127,14 @@
     <!-- ZONA 4: JUEGO CLASH CON ELIXIR Y ROBOT -->
     <section id="zona-clash" class="zona">
       <h1>⚔️ Arena Clash: Tú vs Robot</h1>
-      <p class="subtitulo">Ambos generan elixir: despliega cartas y defiende tu torre mientras atacas la del robot</p>
+      <p class="subtitulo">Defiende tu torre y destruye la del robot antes de que tumbe la tuya</p>
+
+      <div class="instrucciones-clash">
+        <strong>📜 Cómo jugar:</strong><br />
+        • Tú y el robot recargan <strong>💧 elixir</strong> automáticamente hasta 10.<br />
+        • Toca una carta abajo para <strong>generarla y enviarla de inmediato</strong> al campo (si te alcanza el elixir).<br />
+        • Tus tropas chocan con las del robot y atacan la torre enemiga. ¡Si dejas la torre rival en <strong>0 HP</strong>, ganas!
+      </div>
 
       <div class="clash-hud-grid">
         <div class="hud-box">
@@ -1159,7 +1191,6 @@
       </div>
 
       <div class="fila-botones centrada">
-        <button id="btn-lanzar-unidad" class="btn btn-oro" type="button">🚀 Desplegar Carta</button>
         <button id="btn-reiniciar-clash" class="btn btn-oscuro" type="button">↺ Nueva Batalla</button>
       </div>
 
@@ -1477,7 +1508,7 @@ Con mucho amor, tu niña. 💗`;
       cartaCuerpo.textContent = TEXTO_CARTA;
     });
 
-    // ==================== 4. JUEGO CLASH CON VIDA, ELIXIR Y ROBOT ====================
+    // ==================== 4. JUEGO CLASH CON DESPLIEGUE AUTOMÁTICO AL TOCAR CARTA ====================
     const arenaEl = document.getElementById("arena");
     const torreAliadaEl = document.getElementById("torre-aliada");
     const torreRivalEl = document.getElementById("torre-rival");
@@ -1490,7 +1521,6 @@ Con mucho amor, tu niña. 💗`;
     const hpBotTxt = document.getElementById("clash-hp-txt");
     const hpBotBarra = document.getElementById("clash-hp-barra");
     const estadoBotClash = document.getElementById("estado-bot-clash");
-    const btnLanzarUnidad = document.getElementById("btn-lanzar-unidad");
     const btnReiniciarClash = document.getElementById("btn-reiniciar-clash");
     const resultadoClashBox = document.getElementById("resultado-clash");
     const tituloResultadoClash = document.getElementById("titulo-resultado-clash");
@@ -1508,25 +1538,8 @@ Con mucho amor, tu niña. 💗`;
     let hpTorreJugador = 100;
     let hpTorreBot = 100;
     let partidaTerminadaClash = false;
-    let cartaSeleccionada = { ...CARTAS_CLASH[0] };
     let tropasActivas = [];
     let rafClash = null;
-
-    opcionesUnidad.forEach((op) => {
-      op.addEventListener("click", () => {
-        opcionesUnidad.forEach((x) => x.classList.remove("activa-unidad"));
-        op.classList.add("activa-unidad");
-        cartaSeleccionada = {
-          nombre: op.dataset.nombre,
-          costo: Number(op.dataset.costo),
-          sprite: op.dataset.sprite,
-          vel: Number(op.dataset.vel),
-          hp: Number(op.dataset.hp),
-          dano: Number(op.dataset.dano)
-        };
-        refrescarHudClash();
-      });
-    });
 
     function refrescarHudClash() {
       elixirTxt.textContent = Math.floor(elixirJugador);
@@ -1541,7 +1554,12 @@ Con mucho amor, tu niña. 💗`;
       hpBotTxt.textContent = Math.max(0, Math.ceil(hpTorreBot));
       hpBotBarra.style.width = `${Math.max(0, (hpTorreBot / 100) * 100)}%`;
 
-      btnLanzarUnidad.disabled = partidaTerminadaClash || elixirJugador < cartaSeleccionada.costo;
+      opcionesUnidad.forEach((op) => {
+        const costo = Number(op.dataset.costo);
+        const alcanza = !partidaTerminadaClash && elixirJugador >= costo;
+        op.disabled = !alcanza;
+        op.classList.toggle("sin-elixir", !alcanza);
+      });
     }
 
     function crearTropa(bando, carta) {
@@ -1584,6 +1602,31 @@ Con mucho amor, tu niña. 💗`;
         hpFill
       });
     }
+
+    function desplegarCartaAutomatica(op) {
+      if (partidaTerminadaClash) return;
+      const carta = {
+        nombre: op.dataset.nombre,
+        costo: Number(op.dataset.costo),
+        sprite: op.dataset.sprite,
+        vel: Number(op.dataset.vel),
+        hp: Number(op.dataset.hp),
+        dano: Number(op.dataset.dano)
+      };
+
+      if (elixirJugador < carta.costo) return;
+
+      opcionesUnidad.forEach((x) => x.classList.remove("activa-unidad"));
+      op.classList.add("activa-unidad");
+
+      elixirJugador -= carta.costo;
+      crearTropa("jugador", carta);
+      refrescarHudClash();
+    }
+
+    opcionesUnidad.forEach((op) => {
+      op.addEventListener("click", () => desplegarCartaAutomatica(op));
+    });
 
     function finalizarClash(ganoJugador) {
       if (partidaTerminadaClash) return;
@@ -1699,13 +1742,6 @@ Con mucho amor, tu niña. 💗`;
       refrescarHudClash();
     }, 550);
 
-    btnLanzarUnidad.addEventListener("click", () => {
-      if (partidaTerminadaClash || elixirJugador < cartaSeleccionada.costo) return;
-      elixirJugador -= cartaSeleccionada.costo;
-      crearTropa("jugador", { ...cartaSeleccionada });
-      refrescarHudClash();
-    });
-
     function reiniciarClash() {
       cancelAnimationFrame(rafClash);
       tropasActivas.forEach((t) => t.el.remove());
@@ -1727,7 +1763,7 @@ Con mucho amor, tu niña. 💗`;
     refrescarHudClash();
     rafClash = requestAnimationFrame(pasoSimulacionClash);
 
-    // ==================== 5. FÚTBOL: GANAR CON LLUVIA DE IMÁGENES / PERDER Y REINTENTAR ====================
+    // ==================== 5. FÚTBOL: CÁLCULO EXACTO PARA CELULAR Y PC ====================
     const canchaEl = document.getElementById("cancha");
     const balonEl = document.getElementById("balon");
     const arcoEl = document.getElementById("arco");
@@ -1738,76 +1774,74 @@ Con mucho amor, tu niña. 💗`;
     const btnRepetirGol = document.getElementById("btn-repetir-gol");
 
     let pateando = false;
+    let topArqueroActual = 56;
 
     function resetearBalonCancha() {
       pateando = false;
+      topArqueroActual = 56;
       balonEl.style.left = "16px";
-      balonEl.style.top = "50%";
-      balonEl.style.transform = "translateY(-50%) rotate(0deg)";
-      arqueroEl.style.top = "50%";
-      arqueroEl.style.transform = "translateY(-50%)";
+      balonEl.style.top = "96px";
+      balonEl.style.transform = "rotate(0deg)";
+      arqueroEl.style.top = `${topArqueroActual}px`;
       pantallaResultadoGol.classList.add("oculto");
       pantallaResultadoGol.classList.remove("pantalla-gol-ganado", "pantalla-gol-perdido");
     }
 
-    canchaEl.addEventListener("click", (e) => {
+    function manejarTiroEnCancha(clientX, clientY) {
       if (pateando) return;
       pateando = true;
       pantallaResultadoGol.classList.add("oculto");
       pantallaResultadoGol.classList.remove("pantalla-gol-ganado", "pantalla-gol-perdido");
 
       const rectCancha = canchaEl.getBoundingClientRect();
-      const rectArco = arcoEl.getBoundingClientRect();
+      const arcoLeft = rectCancha.width - 10 - 78;
+      const arcoRight = rectCancha.width - 10;
+      const arcoTop = 40;
+      const arcoHeight = 150;
+      const arcoBottom = arcoTop + arcoHeight;
 
-      const clickX = Math.max(28, Math.min(rectCancha.width - 14, e.clientX - rectCancha.left));
-      const clickY = Math.max(18, Math.min(rectCancha.height - 18, e.clientY - rectCancha.top));
+      const xRel = Math.max(24, Math.min(rectCancha.width - 12, clientX - rectCancha.left));
+      const yRel = Math.max(14, Math.min(rectCancha.height - 14, clientY - rectCancha.top));
 
       const mira = document.createElement("div");
       mira.className = "mira-tiro";
-      mira.style.left = `${clickX}px`;
-      mira.style.top = `${clickY}px`;
+      mira.style.left = `${xRel}px`;
+      mira.style.top = `${yRel}px`;
       canchaEl.appendChild(mira);
       setTimeout(() => mira.remove(), 650);
 
-      const altoArco = rectArco.height || 140;
-      const altoArquero = arqueroEl.offsetHeight || 34;
-      const topRelativoArco = clickY - rectArco.top;
-      const maxTopArquero = Math.max(6, altoArco - altoArquero - 6);
-      const topArquero = Math.max(6, Math.min(maxTopArquero, topRelativoArco - altoArquero / 2));
-
-      arqueroEl.style.transform = "none";
-      arqueroEl.style.top = `${topArquero}px`;
-
-      const tamBalon = balonEl.offsetWidth || 34;
-      const inicioX = 16;
-      const inicioY = rectCancha.height / 2 - tamBalon / 2;
-      const finX = clickX - tamBalon / 2;
-      const finY = clickY - tamBalon / 2;
-
-      const clickAbsX = rectCancha.left + clickX;
-      const clickAbsY = rectCancha.top + clickY;
+      const altoArquero = 36;
+      const maxTopArco = arcoHeight - altoArquero;
+      const objetivoTopArco = Math.max(0, Math.min(maxTopArco, yRel - arcoTop - altoArquero / 2));
+      topArqueroActual = objetivoTopArco;
+      arqueroEl.style.top = `${topArqueroActual}px`;
 
       const dentroDelArco =
-        clickAbsX >= rectArco.left - 8 &&
-        clickAbsX <= rectArco.right &&
-        clickAbsY >= rectArco.top + 4 &&
-        clickAbsY <= rectArco.bottom - 4;
+        xRel >= arcoLeft - 10 &&
+        xRel <= arcoRight + 6 &&
+        yRel >= arcoTop - 4 &&
+        yRel <= arcoBottom + 4;
 
-      const rectArquero = arqueroEl.getBoundingClientRect();
+      const yEnArco = yRel - arcoTop;
       const atajadoPorPortero =
         dentroDelArco &&
-        clickAbsY >= rectArquero.top - 10 &&
-        clickAbsY <= rectArquero.bottom + 10;
+        yEnArco >= topArqueroActual - 4 &&
+        yEnArco <= topArqueroActual + altoArquero + 4;
 
       const esGolReal = dentroDelArco && !atajadoPorPortero;
+
+      const inicioX = 16;
+      const inicioY = rectCancha.height / 2 - 17;
+      const finX = Math.max(inicioX + 10, xRel - 17);
+      const finY = Math.max(8, Math.min(rectCancha.height - 42, yRel - 17));
 
       let progreso = 0;
 
       function animarBalon() {
-        progreso += 0.045;
+        progreso += 0.05;
         const t = Math.min(progreso, 1);
         const curX = inicioX + (finX - inicioX) * t;
-        const curY = inicioY + (finY - inicioY) * t - Math.sin(t * Math.PI) * 24;
+        const curY = inicioY + (finY - inicioY) * t - Math.sin(t * Math.PI) * 20;
 
         balonEl.style.left = `${curX}px`;
         balonEl.style.top = `${curY}px`;
@@ -1836,6 +1870,11 @@ Con mucho amor, tu niña. 💗`;
       }
 
       requestAnimationFrame(animarBalon);
+    }
+
+    canchaEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      manejarTiroEnCancha(e.clientX, e.clientY);
     });
 
     btnRepetirGol.addEventListener("click", resetearBalonCancha);
