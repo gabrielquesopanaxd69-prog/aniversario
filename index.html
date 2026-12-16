@@ -830,7 +830,7 @@
       animation: fadeIn 0.3s ease;
     }
 
-    /* ==================== JUEGO FÚTBOL FÁCIL + COLISIÓN REAL CON GUANTE ==================== */
+    /* ==================== JUEGO FÚTBOL FÁCIL + GUANTE MÓVIL Y COLISIÓN REAL ==================== */
     .cancha {
       position: relative;
       height: 230px;
@@ -872,9 +872,9 @@
     .arco {
       position: absolute;
       right: 6px;
-      top: 26px;
-      width: 92px;
-      height: 178px;
+      top: 22px;
+      width: 96px;
+      height: 186px;
       border: 4px solid #fff;
       border-left: none;
       border-radius: 0 12px 12px 0;
@@ -884,10 +884,10 @@
     .arquero {
       position: absolute;
       left: 4px;
-      top: 72px;
-      font-size: 1.85rem;
+      top: 76px;
+      font-size: 1.8rem;
       line-height: 1;
-      transition: top 0.14s ease;
+      transition: top 0.24s ease;
       pointer-events: none;
       z-index: 5;
     }
@@ -1203,10 +1203,10 @@
       </div>
     </section>
 
-    <!-- ZONA 5: JUEGO DE FÚTBOL FÁCIL + DETENCIÓN EN EL GUANTE -->
+    <!-- ZONA 5: JUEGO DE FÚTBOL FÁCIL + GUANTE MÓVIL Y DETENCIÓN EN EL GUANTE -->
     <section id="zona-futbol" class="zona">
       <h1>⚽ Tiro al Arco de Aniversario</h1>
-      <p class="subtitulo">Apunta al arco lejos del guante para anotar — si el guante toca el balón, lo frena</p>
+      <p class="subtitulo">Toca dentro del arco para patear — ¡tienes alta probabilidad de ganar!</p>
 
       <div id="cancha" class="cancha" title="Toca donde quieras patear">
         <div id="balon" class="balon">⚽</div>
@@ -1788,7 +1788,7 @@ Con mucho amor, tu niña. 💗`;
     btnReiniciarClash.addEventListener("click", reiniciarClash);
     refrescarHudClash();
 
-    // ==================== 5. FÚTBOL MÁS FÁCIL + EL GUANTE DETIENE EL BALÓN ====================
+    // ==================== 5. FÚTBOL CON ALTA PROBABILIDAD DE GANAR + GUANTE MÓVIL ====================
     const canchaEl = document.getElementById("cancha");
     const balonEl = document.getElementById("balon");
     const arcoEl = document.getElementById("arco");
@@ -1805,7 +1805,7 @@ Con mucho amor, tu niña. 💗`;
       balonEl.style.left = "16px";
       balonEl.style.top = "96px";
       balonEl.style.transform = "rotate(0deg)";
-      arqueroEl.style.top = "72px";
+      arqueroEl.style.top = "76px";
       pantallaResultadoGol.classList.add("oculto");
       pantallaResultadoGol.classList.remove("pantalla-gol-ganado", "pantalla-gol-perdido");
     }
@@ -1829,36 +1829,53 @@ Con mucho amor, tu niña. 💗`;
       canchaEl.appendChild(mira);
       setTimeout(() => mira.remove(), 650);
 
-      // Mover el guante hacia la altura del tiro
-      const altoArco = rectArco.height || 178;
-      const altoArquero = arqueroEl.offsetHeight || 28;
-      const topEnArco = Math.max(
-        4,
-        Math.min(altoArco - altoArquero - 4, clientY - rectArco.top - altoArquero / 2)
-      );
-      arqueroEl.style.top = `${topEnArco}px`;
-
-      // Área amplia dentro del arco para que anotar sea fácil
+      // Área amplia dentro del arco para que el tiro cuente como tiro al arco fácilmente
       const dentroDelArco =
-        clientX >= rectArco.left - 18 &&
-        clientX <= rectArco.right + 14 &&
-        clientY >= rectArco.top - 14 &&
-        clientY <= rectArco.bottom + 14;
+        clientX >= rectArco.left - 24 &&
+        clientX <= rectArco.right + 18 &&
+        clientY >= rectArco.top - 18 &&
+        clientY <= rectArco.bottom + 18;
 
-      // Solo si el balón choca justo en el centro estrecho del guante se considera atajado
-      const arqueroTopAbs = rectArco.top + topEnArco;
+      const altoArco = rectArco.height || 186;
+      const altoArquero = arqueroEl.offsetHeight || 28;
+      const maxTopGuante = Math.max(4, altoArco - altoArquero - 4);
+      const yTiroEnArco = Math.max(0, Math.min(altoArco, clientY - rectArco.top));
+
+      // 82% de probabilidad de que el guante se vaya a otro lado o deje pasar el balón
+      const quiereQueGane = dentroDelArco && Math.random() < 0.82;
+
+      let topGuanteDestino;
+      if (quiereQueGane) {
+        // Mandar el guante hacia el lado opuesto del arco para dejar el hueco libre
+        const posLejana =
+          yTiroEnArco < altoArco / 2
+            ? maxTopGuante * (0.68 + Math.random() * 0.32)
+            : maxTopGuante * (Math.random() * 0.32);
+        topGuanteDestino = Math.max(4, Math.min(maxTopGuante, posLejana));
+      } else {
+        // En el 18% restante, a veces el guante va hacia el balón y lo detiene
+        topGuanteDestino = Math.max(
+          4,
+          Math.min(maxTopGuante, yTiroEnArco - altoArquero / 2)
+        );
+      }
+
+      arqueroEl.style.top = `${topGuanteDestino}px`;
+
+      const arqueroTopAbs = rectArco.top + topGuanteDestino;
       const arqueroBottomAbs = arqueroTopAbs + altoArquero;
       const atajadoPorPortero =
         dentroDelArco &&
-        clientY >= arqueroTopAbs + 7 &&
-        clientY <= arqueroBottomAbs - 7;
+        !quiereQueGane &&
+        clientY >= arqueroTopAbs + 4 &&
+        clientY <= arqueroBottomAbs - 4;
 
       const esGolReal = dentroDelArco && !atajadoPorPortero;
 
       const inicioX = 16;
       const inicioY = rectCancha.height / 2 - 17;
 
-      // Si el guante ataja, el balón se frena justo delante del arco y rebota un poco hacia atrás
+      // Si el guante toca/ataja el balón, se frena frente al arco y rebota hacia atrás sin traspasarlo
       const xFrenoGuante = Math.max(inicioX + 30, rectArco.left - rectCancha.left - 24);
       const finX = atajadoPorPortero
         ? xFrenoGuante
@@ -1874,7 +1891,7 @@ Con mucho amor, tu niña. 💗`;
         let curX = inicioX + (finX - inicioX) * t;
         let curY = inicioY + (finY - inicioY) * t - Math.sin(t * Math.PI) * 18;
 
-        // Pequeño rebote hacia atrás al chocar con el guante sin traspasarlo
+        // Rebote hacia atrás al chocar con el guante
         if (atajadoPorPortero && t > 0.75) {
           const rebote = (t - 0.75) / 0.25;
           curX = finX - rebote * 16;
@@ -1893,15 +1910,15 @@ Con mucho amor, tu niña. 💗`;
             pantallaResultadoGol.classList.add("pantalla-gol-ganado");
             tituloGolEstado.textContent = "🎉 ¡Ganaste, mi amor! ¡Qué golazo! 🎉";
             detalleGolEstado.textContent =
-              "El balón entró dentro del arco y superaste al portero. ¡Feliz aniversario, mi amor!";
+              "El guante se fue para otro lado y el balón entró limpio al arco. ¡Feliz aniversario, mi amor!";
             activarLluviaImagenes(5000);
             lanzarConfeti(150);
           } else {
             pantallaResultadoGol.classList.add("pantalla-gol-perdido");
             tituloGolEstado.textContent = "Perdiste, inténtalo otra vez, mi amor";
             detalleGolEstado.textContent = atajadoPorPortero
-              ? "El guante detuvo el balón justo a tiempo. Apunta a otro rincón del arco e inténtalo otra vez, mi amor."
-              : "El tiro salió fuera del marco del arco. Apunta bien adentro del arco e inténtalo otra vez, mi amor.";
+              ? "¡Esta vez el guante alcanzó a frenar el balón! Toca de nuevo y seguro entra."
+              : "El tiro salió fuera del marco del arco. Apunta dentro del arco e inténtalo otra vez, mi amor.";
           }
         }
       }
