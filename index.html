@@ -830,7 +830,7 @@
       animation: fadeIn 0.3s ease;
     }
 
-    /* ==================== JUEGO FÚTBOL CON ARCO REAL ==================== */
+    /* ==================== JUEGO FÚTBOL CON ARCO Y PORTERO CORREGIDOS ==================== */
     .cancha {
       position: relative;
       height: 230px;
@@ -883,11 +883,12 @@
 
     .arquero {
       position: absolute;
-      left: -20px;
+      left: 4px;
       top: 56px;
-      font-size: 2.2rem;
+      font-size: 2.1rem;
       line-height: 1;
       transition: top 0.16s ease;
+      pointer-events: none;
     }
 
     .pantalla-resultado-gol {
@@ -1131,6 +1132,7 @@
 
       <div class="instrucciones-clash">
         <strong>📜 Cómo jugar:</strong><br />
+        • Para iniciar o reiniciar el juego, toca el botón <strong>↺ Nueva Batalla</strong>.<br />
         • Tú y el robot recargan <strong>💧 elixir</strong> automáticamente hasta 10.<br />
         • Toca una carta abajo para <strong>generarla y enviarla de inmediato</strong> al campo (si te alcanza el elixir).<br />
         • Tus tropas chocan con las del robot y atacan la torre enemiga. ¡Si dejas la torre rival en <strong>0 HP</strong>, ganas!
@@ -1191,7 +1193,7 @@
       </div>
 
       <div class="fila-botones centrada">
-        <button id="btn-reiniciar-clash" class="btn btn-oscuro" type="button">↺ Nueva Batalla</button>
+        <button id="btn-reiniciar-clash" class="btn btn-oro" type="button">↺ Nueva Batalla</button>
       </div>
 
       <div id="resultado-clash" class="resultado-clash-box oculto">
@@ -1754,7 +1756,7 @@ Con mucho amor, tu niña. 💗`;
       torreAliadaEl.style.opacity = "1";
       torreRivalEl.style.opacity = "1";
       resultadoClashBox.classList.add("oculto");
-      estadoBotClash.textContent = "🤖 Robot listo en la arena";
+      estadoBotClash.textContent = "🤖 Batalla iniciada — ¡a jugar!";
       refrescarHudClash();
       rafClash = requestAnimationFrame(pasoSimulacionClash);
     }
@@ -1763,7 +1765,7 @@ Con mucho amor, tu niña. 💗`;
     refrescarHudClash();
     rafClash = requestAnimationFrame(pasoSimulacionClash);
 
-    // ==================== 5. FÚTBOL: CÁLCULO EXACTO PARA CELULAR Y PC ====================
+    // ==================== 5. FÚTBOL: VALIDACIÓN REAL CON RECTÁNGULOS DE ARCO Y PORTERO ====================
     const canchaEl = document.getElementById("cancha");
     const balonEl = document.getElementById("balon");
     const arcoEl = document.getElementById("arco");
@@ -1774,15 +1776,13 @@ Con mucho amor, tu niña. 💗`;
     const btnRepetirGol = document.getElementById("btn-repetir-gol");
 
     let pateando = false;
-    let topArqueroActual = 56;
 
     function resetearBalonCancha() {
       pateando = false;
-      topArqueroActual = 56;
       balonEl.style.left = "16px";
       balonEl.style.top = "96px";
       balonEl.style.transform = "rotate(0deg)";
-      arqueroEl.style.top = `${topArqueroActual}px`;
+      arqueroEl.style.top = "56px";
       pantallaResultadoGol.classList.add("oculto");
       pantallaResultadoGol.classList.remove("pantalla-gol-ganado", "pantalla-gol-perdido");
     }
@@ -1794,14 +1794,10 @@ Con mucho amor, tu niña. 💗`;
       pantallaResultadoGol.classList.remove("pantalla-gol-ganado", "pantalla-gol-perdido");
 
       const rectCancha = canchaEl.getBoundingClientRect();
-      const arcoLeft = rectCancha.width - 10 - 78;
-      const arcoRight = rectCancha.width - 10;
-      const arcoTop = 40;
-      const arcoHeight = 150;
-      const arcoBottom = arcoTop + arcoHeight;
+      const rectArco = arcoEl.getBoundingClientRect();
 
-      const xRel = Math.max(24, Math.min(rectCancha.width - 12, clientX - rectCancha.left));
-      const yRel = Math.max(14, Math.min(rectCancha.height - 14, clientY - rectCancha.top));
+      const xRel = Math.max(20, Math.min(rectCancha.width - 8, clientX - rectCancha.left));
+      const yRel = Math.max(10, Math.min(rectCancha.height - 10, clientY - rectCancha.top));
 
       const mira = document.createElement("div");
       mira.className = "mira-tiro";
@@ -1810,30 +1806,36 @@ Con mucho amor, tu niña. 💗`;
       canchaEl.appendChild(mira);
       setTimeout(() => mira.remove(), 650);
 
-      const altoArquero = 36;
-      const maxTopArco = arcoHeight - altoArquero;
-      const objetivoTopArco = Math.max(0, Math.min(maxTopArco, yRel - arcoTop - altoArquero / 2));
-      topArqueroActual = objetivoTopArco;
-      arqueroEl.style.top = `${topArqueroActual}px`;
+      // Mover portero hacia la altura del toque dentro del arco
+      const altoArco = rectArco.height || 150;
+      const altoArquero = arqueroEl.offsetHeight || 34;
+      const topEnArco = Math.max(
+        2,
+        Math.min(altoArco - altoArquero - 2, clientY - rectArco.top - altoArquero / 2)
+      );
+      arqueroEl.style.top = `${topEnArco}px`;
 
+      // Validar si el toque cae dentro del marco del arco
       const dentroDelArco =
-        xRel >= arcoLeft - 10 &&
-        xRel <= arcoRight + 6 &&
-        yRel >= arcoTop - 4 &&
-        yRel <= arcoBottom + 4;
+        clientX >= rectArco.left - 4 &&
+        clientX <= rectArco.right + 4 &&
+        clientY >= rectArco.top - 4 &&
+        clientY <= rectArco.bottom + 4;
 
-      const yEnArco = yRel - arcoTop;
+      // Validar si el portero (en su nueva posición) tapa el disparo
+      const arqueroTopAbs = rectArco.top + topEnArco;
+      const arqueroBottomAbs = arqueroTopAbs + altoArquero;
       const atajadoPorPortero =
         dentroDelArco &&
-        yEnArco >= topArqueroActual - 4 &&
-        yEnArco <= topArqueroActual + altoArquero + 4;
+        clientY >= arqueroTopAbs - 6 &&
+        clientY <= arqueroBottomAbs + 6;
 
       const esGolReal = dentroDelArco && !atajadoPorPortero;
 
       const inicioX = 16;
       const inicioY = rectCancha.height / 2 - 17;
       const finX = Math.max(inicioX + 10, xRel - 17);
-      const finY = Math.max(8, Math.min(rectCancha.height - 42, yRel - 17));
+      const finY = Math.max(6, Math.min(rectCancha.height - 40, yRel - 17));
 
       let progreso = 0;
 
