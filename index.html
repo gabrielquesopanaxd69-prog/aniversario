@@ -830,7 +830,7 @@
       animation: fadeIn 0.3s ease;
     }
 
-    /* ==================== JUEGO FÚTBOL CON ARCO Y PORTERO MÁS FÁCIL ==================== */
+    /* ==================== JUEGO FÚTBOL FÁCIL + COLISIÓN REAL CON GUANTE ==================== */
     .cancha {
       position: relative;
       height: 230px;
@@ -871,10 +871,10 @@
 
     .arco {
       position: absolute;
-      right: 8px;
-      top: 32px;
-      width: 86px;
-      height: 166px;
+      right: 6px;
+      top: 26px;
+      width: 92px;
+      height: 178px;
       border: 4px solid #fff;
       border-left: none;
       border-radius: 0 12px 12px 0;
@@ -883,12 +883,13 @@
 
     .arquero {
       position: absolute;
-      left: 6px;
-      top: 64px;
-      font-size: 1.95rem;
+      left: 4px;
+      top: 72px;
+      font-size: 1.85rem;
       line-height: 1;
-      transition: top 0.16s ease;
+      transition: top 0.14s ease;
       pointer-events: none;
+      z-index: 5;
     }
 
     .pantalla-resultado-gol {
@@ -1202,10 +1203,10 @@
       </div>
     </section>
 
-    <!-- ZONA 5: JUEGO DE FÚTBOL CON VALIDACIÓN REAL DE ARCO Y PORTERO -->
+    <!-- ZONA 5: JUEGO DE FÚTBOL FÁCIL + DETENCIÓN EN EL GUANTE -->
     <section id="zona-futbol" class="zona">
       <h1>⚽ Tiro al Arco de Aniversario</h1>
-      <p class="subtitulo">Toca dentro del arco evitando al portero para anotar</p>
+      <p class="subtitulo">Apunta al arco lejos del guante para anotar — si el guante toca el balón, lo frena</p>
 
       <div id="cancha" class="cancha" title="Toca donde quieras patear">
         <div id="balon" class="balon">⚽</div>
@@ -1787,7 +1788,7 @@ Con mucho amor, tu niña. 💗`;
     btnReiniciarClash.addEventListener("click", reiniciarClash);
     refrescarHudClash();
 
-    // ==================== 5. FÚTBOL MÁS FÁCIL DE ANOTAR ====================
+    // ==================== 5. FÚTBOL MÁS FÁCIL + EL GUANTE DETIENE EL BALÓN ====================
     const canchaEl = document.getElementById("cancha");
     const balonEl = document.getElementById("balon");
     const arcoEl = document.getElementById("arco");
@@ -1804,7 +1805,7 @@ Con mucho amor, tu niña. 💗`;
       balonEl.style.left = "16px";
       balonEl.style.top = "96px";
       balonEl.style.transform = "rotate(0deg)";
-      arqueroEl.style.top = "64px";
+      arqueroEl.style.top = "72px";
       pantallaResultadoGol.classList.add("oculto");
       pantallaResultadoGol.classList.remove("pantalla-gol-ganado", "pantalla-gol-perdido");
     }
@@ -1828,43 +1829,56 @@ Con mucho amor, tu niña. 💗`;
       canchaEl.appendChild(mira);
       setTimeout(() => mira.remove(), 650);
 
-      const altoArco = rectArco.height || 166;
-      const altoArquero = arqueroEl.offsetHeight || 30;
+      // Mover el guante hacia la altura del tiro
+      const altoArco = rectArco.height || 178;
+      const altoArquero = arqueroEl.offsetHeight || 28;
       const topEnArco = Math.max(
-        2,
-        Math.min(altoArco - altoArquero - 2, clientY - rectArco.top - altoArquero / 2)
+        4,
+        Math.min(altoArco - altoArquero - 4, clientY - rectArco.top - altoArquero / 2)
       );
       arqueroEl.style.top = `${topEnArco}px`;
 
-      // Área amplia del arco para facilitar el gol en celular y PC
+      // Área amplia dentro del arco para que anotar sea fácil
       const dentroDelArco =
-        clientX >= rectArco.left - 14 &&
-        clientX <= rectArco.right + 12 &&
-        clientY >= rectArco.top - 10 &&
-        clientY <= rectArco.bottom + 10;
+        clientX >= rectArco.left - 18 &&
+        clientX <= rectArco.right + 14 &&
+        clientY >= rectArco.top - 14 &&
+        clientY <= rectArco.bottom + 14;
 
-      // Rango estrecho de atajada para que sea fácil esquivar al portero
+      // Solo si el balón choca justo en el centro estrecho del guante se considera atajado
       const arqueroTopAbs = rectArco.top + topEnArco;
       const arqueroBottomAbs = arqueroTopAbs + altoArquero;
       const atajadoPorPortero =
         dentroDelArco &&
-        clientY >= arqueroTopAbs + 4 &&
-        clientY <= arqueroBottomAbs - 4;
+        clientY >= arqueroTopAbs + 7 &&
+        clientY <= arqueroBottomAbs - 7;
 
       const esGolReal = dentroDelArco && !atajadoPorPortero;
 
       const inicioX = 16;
       const inicioY = rectCancha.height / 2 - 17;
-      const finX = Math.max(inicioX + 10, xRel - 17);
+
+      // Si el guante ataja, el balón se frena justo delante del arco y rebota un poco hacia atrás
+      const xFrenoGuante = Math.max(inicioX + 30, rectArco.left - rectCancha.left - 24);
+      const finX = atajadoPorPortero
+        ? xFrenoGuante
+        : Math.max(inicioX + 10, xRel - 17);
       const finY = Math.max(6, Math.min(rectCancha.height - 40, yRel - 17));
 
       let progreso = 0;
 
       function animarBalon() {
-        progreso += 0.055;
+        progreso += 0.06;
         const t = Math.min(progreso, 1);
-        const curX = inicioX + (finX - inicioX) * t;
-        const curY = inicioY + (finY - inicioY) * t - Math.sin(t * Math.PI) * 20;
+
+        let curX = inicioX + (finX - inicioX) * t;
+        let curY = inicioY + (finY - inicioY) * t - Math.sin(t * Math.PI) * 18;
+
+        // Pequeño rebote hacia atrás al chocar con el guante sin traspasarlo
+        if (atajadoPorPortero && t > 0.75) {
+          const rebote = (t - 0.75) / 0.25;
+          curX = finX - rebote * 16;
+        }
 
         balonEl.style.left = `${curX}px`;
         balonEl.style.top = `${curY}px`;
@@ -1886,7 +1900,7 @@ Con mucho amor, tu niña. 💗`;
             pantallaResultadoGol.classList.add("pantalla-gol-perdido");
             tituloGolEstado.textContent = "Perdiste, inténtalo otra vez, mi amor";
             detalleGolEstado.textContent = atajadoPorPortero
-              ? "El portero alcanzó a atajar el tiro. Apunta a otro rincón del arco e inténtalo otra vez, mi amor."
+              ? "El guante detuvo el balón justo a tiempo. Apunta a otro rincón del arco e inténtalo otra vez, mi amor."
               : "El tiro salió fuera del marco del arco. Apunta bien adentro del arco e inténtalo otra vez, mi amor.";
           }
         }
